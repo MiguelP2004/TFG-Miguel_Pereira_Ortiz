@@ -153,7 +153,7 @@ def crear_reserva_con_bloqueo_pesimista(
                     f"con ID {reserva_in.id_huesped}."
                 )
             )
- 
+
         # 2. Adquisición del bloqueo pesimista exclusivo (SELECT ... FOR UPDATE)
         habitacion_bloqueada = (
             db.query(models.Habitacion)
@@ -165,7 +165,7 @@ def crear_reserva_con_bloqueo_pesimista(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail=f"No existe la habitación con ID {reserva_in.id_habitacion}."
             )
- 
+
         # 3. Verificamos que la habitación esté operativamente DISPONIBLE
         if (
             habitacion_bloqueada.estado_operativo
@@ -179,7 +179,7 @@ def crear_reserva_con_bloqueo_pesimista(
                     f"'{habitacion_bloqueada.estado_operativo.value}'."
                 )
             )
- 
+
         # 4. Comprobamos colisión de fechas bajo cerrojo activo
         reserva_solapada = (
             db.query(models.Reserva)
@@ -200,13 +200,13 @@ def crear_reserva_con_bloqueo_pesimista(
                     f"y el {reserva_solapada.fecha_salida}."
                 )
             )
- 
+
         # 5. Cálculo automatizado de estancia y facturación (10 % IVA hotelero)
         numero_noches = (reserva_in.fecha_salida - reserva_in.fecha_entrada).days
         iva_porcentaje = 10.0
         base_imponible = round(numero_noches * habitacion_bloqueada.precio_noche, 2)
         importe_total = round(base_imponible * (1.0 + (iva_porcentaje / 100.0)), 2)
- 
+
         # 6. Instanciación de la Reserva y sincronización intermedia (flush)
         nueva_reserva = models.Reserva(
             id_huesped=reserva_in.id_huesped,
@@ -218,7 +218,7 @@ def crear_reserva_con_bloqueo_pesimista(
         )
         db.add(nueva_reserva)
         db.flush()  # Obtiene 'id_reserva' sin hacer COMMIT ni soltar el lock
- 
+
         # 7. Generación automática de la Factura vinculada (Relación 1:1)
         codigo_factura = f"FAC-{datetime.utcnow().year}-{nueva_reserva.id_reserva:05d}"
         nueva_factura = models.Factura(
@@ -230,12 +230,12 @@ def crear_reserva_con_bloqueo_pesimista(
             pagada=1
         )
         db.add(nueva_factura)
- 
+
         # 8. Confirmación atómica y liberación de FOR UPDATE
         db.commit()
         db.refresh(nueva_reserva)
         return nueva_reserva
- 
+
     except HTTPException:
         db.rollback()  # Libera inmediatamente el cerrojo ante error 404/409
         raise
@@ -363,8 +363,8 @@ def obtener_metricas_ocupacion(db: Session, fecha_referencia: date):
     facturas_pagadas = db.query(models.Factura).filter(models.Factura.pagada == 1).all()
     ingresos_totales = round(sum(f.importe_total for f in facturas_pagadas), 2)
     return schemas.MetricasOcupacionResponse(
-        fecha_referencia=fecha_referencia, total_habitaciones=total_habitaciones, 
-        habitaciones_operativas=habitaciones_operativas, habitaciones_mantenimiento=habitaciones_mantenimiento, 
-        habitaciones_ocupadas=habitaciones_ocupadas, habitaciones_libres=habitaciones_libres, 
-        tasa_ocupacion_porcentaje=tasa_ocupacion, reservas_confirmadas_totales=reservas_confirmadas, 
+        fecha_referencia=fecha_referencia, total_habitaciones=total_habitaciones,
+        habitaciones_operativas=habitaciones_operativas, habitaciones_mantenimiento=habitaciones_mantenimiento,
+        habitaciones_ocupadas=habitaciones_ocupadas, habitaciones_libres=habitaciones_libres,
+        tasa_ocupacion_porcentaje=tasa_ocupacion, reservas_confirmadas_totales=reservas_confirmadas,
         reservas_canceladas_totales=reservas_canceladas, ingresos_totales_facturados=ingresos_totales)
