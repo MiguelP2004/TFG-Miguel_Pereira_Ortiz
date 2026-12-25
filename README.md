@@ -49,3 +49,47 @@ El núcleo del sistema combina el motor multiversión (**MVCC**) de **PostgreSQL
 ### 2. Crear la base de datos
 ```sql
 CREATE DATABASE hotel_tfg_db WITH ENCODING = 'UTF8';
+```
+*(Las tablas, tipos `ENUM`, claves foráneas e índices B-Tree se crean automáticamente al arrancar FastAPI mediante `Base.metadata.create_all(bind=engine)`).*
+
+### 3. Clonar e instalar dependencias
+
+**Windows (PowerShell):**
+```powershell
+git clone https://github.com/MiguelP2004/TFG-Miguel_Pereira_Ortiz.git
+cd TFG-Miguel_Pereira_Ortiz
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+**Linux / macOS (Bash):**
+```bash
+git clone https://github.com/MiguelP2004/TFG-Miguel_Pereira_Ortiz.git
+cd TFG-Miguel_Pereira_Ortiz
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+```
+
+### 4. Configurar `DATABASE_URL` y arrancar el servidor
+
+**Windows (PowerShell):**
+```powershell
+$env:DATABASE_URL="postgresql+psycopg2://postgres:TU_CONTRASEÑA@localhost:5432/hotel_tfg_db"
+uvicorn main:app --reload
+```
+
+**Linux / macOS (Bash):**
+```bash
+export DATABASE_URL="postgresql+psycopg2://postgres:TU_CONTRASEÑA@localhost:5432/hotel_tfg_db"
+uvicorn main:app --reload
+```
+
+---
+
+## Puntos de acceso para verificación
+
+* **Healthcheck:** `http://127.0.0.1:8000/`
+* **Documentación interactiva OpenAPI 3.1 (Swagger UI):** `http://127.0.0.1:8000/docs`
+* **Interfaz PoC y Laboratorio de Estrés Concurrente:** `http://127.0.0.1:8000/app`
