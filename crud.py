@@ -344,10 +344,7 @@ def obtener_metricas_ocupacion(db: Session, fecha_referencia: date):
     # Solo cuentan las DISPONIBLES, el mismo conjunto que se usa como divisor
     habitaciones_ocupadas = (
         db.query(models.Reserva.id_habitacion)
-        .join(
-            models.Habitacion,
-            models.Habitacion.id_habitacion == models.Reserva.id_habitacion
-        )
+        .join(models.Habitacion, models.Habitacion.id_habitacion == models.Reserva.id_habitacion)
         .filter(
             models.Habitacion.estado_operativo == models.EstadoHabitacion.DISPONIBLE,
             models.Reserva.estado == models.EstadoReserva.CONFIRMADA,
